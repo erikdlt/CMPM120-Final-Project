@@ -1,4 +1,4 @@
-import { computeStats } from "./upgrades.js";
+import { computeStats } from "./Upgrades.js";
 import { Weapons } from "./Weapons.js";
 
 export default class Player extends Phaser.Physics.Arcade.Sprite {
@@ -69,7 +69,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   // Normalize diagonal speed so moving diagonally isn't 1.41x faster
-  this.player.body.velocity.normalize().scale(this.stats.speed);
+  this.body.velocity.normalize().scale(this.stats.speed);
 
   // Player weapon switch things
   if (Phaser.Input.Keyboard.JustDown(this.switchKey)) this.switchWeapon();

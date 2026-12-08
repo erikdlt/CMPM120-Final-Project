@@ -1,11 +1,12 @@
 // BaseLevel.js
-import Player from './Player.js';
-import Enemy from './Enemy.js';
+import Player from '../gameobjects/Player.js';
+import Enemy from '../gameobjects/Enemies.js';
 
 const TILESETS = [
   ['TS_Dirt',  'tiles_dirt'],
   ['TS_Pit',   'tiles_pit'],
   ['TS_Water', 'tiles_water'],
+  ['TS_Dirt_Water', 'tiles_dirt_water'],
 ];
 
 export default class BaseLevel extends Phaser.Scene {
@@ -15,11 +16,26 @@ export default class BaseLevel extends Phaser.Scene {
   }
 
   preload() {
-  this.load.image('tiles_dirt', 'assets/TS_Dirt.png');
-  this.load.image('tiles_pit', 'assets/TS_Pit.png');
-  this.load.image('tiles_water', 'assets/TS_Water.png'); // use your real filename
-  this.load.image('player', 'assets/player.png');
-  this.load.image('arrow', 'assets/arrow.png');
+    this.load.tilemapTiledJSON(
+      this.levelConfig.mapKey,
+      this.levelConfig.mapPath
+    );
+    
+    // Load terrain tilesets
+    this.load.image('tiles_dirt', 'assets/TS_Dirt.png');
+    this.load.image('tiles_pit', 'assets/TS_Pit.png');
+    this.load.image('tiles_water', 'assets/TS_Water.png');
+    this.load.image('tiles_dirt_water', 'assets/tilesets/TS_Dirt_Water.png');
+
+    // Load Character1's idle spritesheet
+    this.load.spritesheet(
+      'player',
+      'assets/characters/Char_one/Idle/Char_idle_down.png',
+      {
+        frameWidth: 16,
+        frameHeight: 16
+      }
+    );
 }
 
   create() {
