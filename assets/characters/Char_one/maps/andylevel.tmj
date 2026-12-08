@@ -1,0 +1,486 @@
+{ "compressionlevel":-1,
+ "height":14,
+ "infinite":false,
+ "layers":[
+        {
+         "data":[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 64, 64, 64, 64, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+         "height":14,
+         "id":1,
+         "name":"background",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":24,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "data":[12, 12, 12, 12, 14, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 15, 12, 12, 12, 12,
+            12, 12, 14, 17, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 16, 17, 15, 12, 12,
+            12, 14, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 16, 15, 12,
+            12, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 11, 12,
+            14, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 15,
+            13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+            13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+            13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+            13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+            19, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 20,
+            2, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 12,
+            12, 19, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 20, 12,
+            12, 2, 19, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 20, 12, 12,
+            12, 12, 12, 12, 19, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 20, 12, 12, 12, 12],
+         "height":14,
+         "id":4,
+         "name":"water",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":24,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "data":[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 67, 67, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 80, 72, 72, 79, 68, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 72, 72, 72, 72, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 72, 72, 72, 72, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 75, 72, 72, 74, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 77, 77, 78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+         "height":14,
+         "id":6,
+         "name":"paths",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":24,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":5,
+         "name":"barrier",
+         "objects":[
+                {
+                 "height":14.2392344497608,
+                 "id":1,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":29.3971291866028,
+                 "x":313.641148325359,
+                 "y":7.34928229665072
+                }, 
+                {
+                 "height":0,
+                 "id":2,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":355.521531100479,
+                 "y":28.0191387559809
+                }, 
+                {
+                 "height":32.6124401913876,
+                 "id":3,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":17.4545454545454,
+                 "x":3.21531100478467,
+                 "y":37.6650717703349
+                }, 
+                {
+                 "height":32.1531100478469,
+                 "id":4,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":15.1578947368421,
+                 "x":361.952153110048,
+                 "y":154.334928229665
+                }, 
+                {
+                 "height":14.2392344497608,
+                 "id":5,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":17.4545454545454,
+                 "x":345.416267942584,
+                 "y":186.488038277512
+                }, 
+                {
+                 "height":10.5645933014354,
+                 "id":6,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":32.6124401913875,
+                 "x":314.181818181818,
+                 "y":202.105263157895
+                }, 
+                {
+                 "height":10.5645933014354,
+                 "id":13,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":242.985645933014,
+                 "x":69.8181818181818,
+                 "y":-4.5933014354067
+                }, 
+                {
+                 "height":82.6794258373206,
+                 "id":15,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":9.64593301435406,
+                 "x":378.028708133971,
+                 "y":69.3588516746412
+                }, 
+                {
+                 "height":8.72727272727275,
+                 "id":16,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":243.904306220096,
+                 "x":69.8181818181818,
+                 "y":218.641148325359
+                }, 
+                {
+                 "height":10.5646,
+                 "id":17,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":32.6124,
+                 "x":37.4354267942584,
+                 "y":201.416264593301
+                }, 
+                {
+                 "height":14.2392,
+                 "id":18,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":17.4545,
+                 "x":21.5885394736842,
+                 "y":186.258390430622
+                }, 
+                {
+                 "height":32.1531,
+                 "id":19,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":15.1579,
+                 "x":6.20095430622007,
+                 "y":154.334933253589
+                }, 
+                {
+                 "height":82.6794,
+                 "id":20,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":9.64593,
+                 "x":-5.28229514354069,
+                 "y":71.1961851674641
+                }, 
+                {
+                 "height":29.3971,
+                 "id":21,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":17.4545,
+                 "x":361.033515550239,
+                 "y":39.9617370813397
+                }, 
+                {
+                 "height":0,
+                 "id":22,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":27.1004784688995,
+                 "y":28.4784688995215
+                }, 
+                {
+                 "height":14.2392,
+                 "id":23,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":29.3971,
+                 "x":40.4210672248803,
+                 "y":7.11963444976077
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
+        }],
+ "nextlayerid":7,
+ "nextobjectid":24,
+ "orientation":"orthogonal",
+ "renderorder":"right-down",
+ "tiledversion":"1.12.2",
+ "tileheight":16,
+ "tilesets":[
+        {
+         "columns":5,
+         "firstgid":1,
+         "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Tilesets\/TS_Water.png",
+         "imageheight":64,
+         "imagewidth":80,
+         "margin":0,
+         "name":"TS_Water",
+         "spacing":0,
+         "tilecount":20,
+         "tileheight":16,
+         "tilewidth":16,
+         "transparentcolor":"#ff00ff"
+        }, 
+        {
+         "columns":5,
+         "firstgid":21,
+         "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Tilesets\/TS_Pit.png",
+         "imageheight":64,
+         "imagewidth":80,
+         "margin":0,
+         "name":"TS_Pit",
+         "spacing":0,
+         "tilecount":20,
+         "tileheight":16,
+         "tilewidth":16,
+         "transparentcolor":"#ff00ff"
+        }, 
+        {
+         "columns":5,
+         "firstgid":41,
+         "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Tilesets\/TS_Dirt_Water.png",
+         "imageheight":64,
+         "imagewidth":80,
+         "margin":0,
+         "name":"TS_Dirt_Water",
+         "spacing":0,
+         "tilecount":20,
+         "tileheight":16,
+         "tilewidth":16,
+         "transparentcolor":"#ff00ff"
+        }, 
+        {
+         "columns":5,
+         "firstgid":61,
+         "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Tilesets\/TS_Dirt.png",
+         "imageheight":64,
+         "imagewidth":80,
+         "margin":0,
+         "name":"TS_Dirt",
+         "spacing":0,
+         "tilecount":20,
+         "tileheight":16,
+         "tilewidth":16,
+         "transparentcolor":"#ff00ff"
+        }, 
+        {
+         "columns":0,
+         "firstgid":81,
+         "grid":
+            {
+             "height":1,
+             "orientation":"orthogonal",
+             "width":1
+            },
+         "margin":0,
+         "name":"objects",
+         "spacing":0,
+         "tilecount":14,
+         "tileheight":16,
+         "tiles":[
+                {
+                 "id":0,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bridge_side.png",
+                 "imageheight":16,
+                 "imagewidth":8
+                }, 
+                {
+                 "id":1,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bridge_vertical.png",
+                 "imageheight":8,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":2,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bush.png",
+                 "imageheight":13,
+                 "imagewidth":15
+                }, 
+                {
+                 "id":3,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Chest.png",
+                 "imageheight":16,
+                 "imagewidth":96
+                }, 
+                {
+                 "id":4,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_blue.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":5,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_orange.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":6,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_pink.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":7,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Grass.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":8,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Pole.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }, 
+                {
+                 "id":9,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Quest_exclamation.png",
+                 "imageheight":12,
+                 "imagewidth":6
+                }, 
+                {
+                 "id":10,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Rock.png",
+                 "imageheight":15,
+                 "imagewidth":15
+                }, 
+                {
+                 "id":11,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Rock2.png",
+                 "imageheight":8,
+                 "imagewidth":14
+                }, 
+                {
+                 "id":12,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Shop.png",
+                 "imageheight":14,
+                 "imagewidth":48
+                }, 
+                {
+                 "id":13,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Sign.png",
+                 "imageheight":16,
+                 "imagewidth":16
+                }],
+         "tilewidth":96
+        }, 
+        {
+         "columns":0,
+         "firstgid":95,
+         "grid":
+            {
+             "height":1,
+             "orientation":"orthogonal",
+             "width":1
+            },
+         "margin":0,
+         "name":"a",
+         "spacing":0,
+         "tilecount":3,
+         "tileheight":54,
+         "tiles":[
+                {
+                 "id":0,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree.png",
+                 "imageheight":54,
+                 "imagewidth":48
+                }, 
+                {
+                 "id":1,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree_top.png",
+                 "imageheight":46,
+                 "imagewidth":48
+                }, 
+                {
+                 "id":2,
+                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree_trunk.png",
+                 "imageheight":16,
+                 "imagewidth":18
+                }],
+         "tilewidth":48
+        }],
+ "tilewidth":16,
+ "type":"map",
+ "version":"1.10",
+ "width":24
+}
