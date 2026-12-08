@@ -22,9 +22,9 @@ export default class BaseLevel extends Phaser.Scene {
     );
     
     // Load terrain tilesets
-    this.load.image('tiles_dirt', 'assets/TS_Dirt.png');
-    this.load.image('tiles_pit', 'assets/TS_Pit.png');
-    this.load.image('tiles_water', 'assets/TS_Water.png');
+    this.load.image('tiles_dirt', 'assets/tilesets/TS_Dirt.png');
+    this.load.image('tiles_pit', 'assets/tilesets/TS_Pit.png');
+    this.load.image('tiles_water', 'assets/tilesets/TS_Water.png');
     this.load.image('tiles_dirt_water', 'assets/tilesets/TS_Dirt_Water.png');
 
     // Load Character1's idle spritesheet
