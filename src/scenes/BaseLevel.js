@@ -1,0 +1,130 @@
+// BaseLevel.js
+import Player from './Player.js';
+import Enemy from './Enemy.js';
+
+const TILESETS = [
+  ['TS_Dirt',  'tiles_dirt'],
+  ['TS_Pit',   'tiles_pit'],
+  ['TS_Water', 'tiles_water'],
+];
+
+export default class BaseLevel extends Phaser.Scene {
+  constructor(key, levelConfig) {
+    super(key);
+    this.levelConfig = levelConfig; // { mapKey, waves, next }
+  }
+
+  preload() {
+  this.load.image('tiles_dirt', 'assets/TS_Dirt.png');
+  this.load.image('tiles_pit', 'assets/TS_Pit.png');
+  this.load.image('tiles_water', 'assets/TS_Water.png'); // use your real filename
+  this.load.image('player', 'assets/player.png');
+  this.load.image('arrow', 'assets/arrow.png');
+}
+
+  create() {
+    // Phaser reuses scene instances on restart, so reset state here, not in the constructor
+    this.waveIndex = 0;
+    this.waveActive = false;
+    this.registry.set('upgrades', this.registry.get('upgrades') ?? {});
+
+    this.createMap();
+    this.createGroups();
+    this.createPlayer();
+    this.createColliders();
+    this.setupCamera();
+    this.setupWaveEvents();
+    this.startNextWave();
+  }
+
+  createMap() {
+    const map = this.make.tilemap({ key: this.levelConfig.mapKey });
+    const tilesets = TILESETS
+      .map(([name, key]) => map.addTilesetImage(name, key))
+      .filter(Boolean); // skips tilesets a given map doesn't use
+
+    // create every tile layer by name so this works for any map
+    this.mapLayers = map.layers.map(l => map.createLayer(l.name, tilesets));
+    this.mapLayers.forEach(l => l.setCollisionByProperty({ collides: true }));
+
+    this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    this.map = map;
+  }
+
+  createGroups() {
+    this.playerMelee = this.physics.add.group({ allowGravity: false });
+    this.playerArrows = this.physics.add.group({ allowGravity: false });
+    this.enemies = this.physics.add.group({ runChildUpdate: true });
+  }
+
+  createPlayer() {
+    const spawn = this.map.findObject('Spawns', o => o.name === 'player');
+    this.player = new Player(this, spawn.x, spawn.y);
+    this.enemySpawns = this.map.filterObjects('Spawns', o => o.name === 'enemy');
+  }
+
+  createColliders() {
+    for (const layer of this.mapLayers) {
+      this.physics.add.collider(this.player, layer);
+      this.physics.add.collider(this.enemies, layer);
+      this.physics.add.collider(this.playerArrows, layer, arrow => arrow.destroy());
+    }
+
+    // sword: each hitbox damages each enemy at most once
+    this.physics.add.overlap(this.playerMelee, this.enemies, (hitbox, enemy) => {
+    if (hitbox.alreadyHit.has(enemy)) return;
+    hitbox.alreadyHit.add(enemy);
+    enemy.takeDamage(hitbox.damage);
+});
+
+// bow: arrow is consumed on hit
+    this.physics.add.overlap(this.playerArrows, this.enemies, (arrow, enemy) => {
+    enemy.takeDamage(arrow.damage);
+    arrow.destroy();
+});
+  }
+
+  setupCamera() {
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
+    cam.startFollow(this.player, true, 0.1, 0.1);
+  }
+
+  setupWaveEvents() {
+    const onResume = () => {
+      this.player.refreshStats();
+      if (this.waveIndex >= this.levelConfig.waves.length) this.completeLevel();
+      else this.startNextWave();
+    };
+    this.events.on('resume', onResume);
+
+    // scene event listeners survive restarts, so remove this one or it will stack up
+    this.events.once('shutdown', () => this.events.off('resume', onResume));
+  }
+
+  startNextWave() {
+    const wave = this.levelConfig.waves[this.waveIndex];
+    for (const { type, count } of wave) {
+      for (let i = 0; i < count; i++) {
+        const p = Phaser.Utils.Array.GetRandom(this.enemySpawns);
+        this.enemies.add(new Enemy(this, p.x, p.y, type));
+      }
+    }
+    this.waveActive = true;
+  }
+
+  completeLevel() {
+    this.scene.start(this.levelConfig.next);
+  }
+
+  update() {
+    this.player.update();
+
+    if (this.waveActive && this.enemies.countActive() === 0) {
+      this.waveActive = false;
+      this.waveIndex++;
+      this.scene.pause();
+      this.scene.launch('UpgradeScene', { from: this.scene.key });
+    }
+  }
+}

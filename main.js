@@ -11,7 +11,7 @@ const config = {
     pixelArt: true,
     physics: {default: "arcade"},
     scene: [
-        Start, upgradesScreen, AndyLevel, ErikLevel, BOSS
+        Start, Level1, Level2, upgradesScreen, BOSS
     ],
     scale: {
         mode: Phaser.Scale.FIT,
