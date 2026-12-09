@@ -75,16 +75,40 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.stopDistance = t.stopDistance ?? 30;
 
         this.currentDirection = 'down';
+        this.isActionLocked = false;
+        this.separationStrength = 45;
+        this.separationDistance = 28;
+        this.separationAngle = Phaser.Math.FloatBetween(0, Math.PI * 2);
 
         this.playAnimation('idle', this.currentDirection);
     }
 
     takeDamage(amount) {
+        if (this.isActionLocked) return;
+
         this.hp -= amount;
 
-        if (this.hp <= 0) {
-            this.destroy();
+        // Spider has no hit animation
+        if (this.typeId === 'spider' && this.hp > 0) {
+            return;
         }
+
+        this.isActionLocked = true;
+        this.body.setVelocity(0);
+
+        if (this.typeId === 'spider') {
+            this.playAnimation('death', 'down');
+        } else {
+            this.playAnimation('hit', this.currentDirection);
+        }
+
+        this.once('animationcomplete', () => {
+            if (this.hp <= 0) {
+                this.destroy();
+            } else {
+                this.isActionLocked = false;
+            }
+        });
     }
 
     playAnimation(action, direction) {
@@ -98,29 +122,68 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         }
     }
 
+    
     update() {
+        if (this.isActionLocked) return;
         const player = this.scene.player;
 
         const distance = Phaser.Math.Distance.Between(
-            this.x,
-            this.y,
-            player.x,
-            player.y
+            this.x, this.y,
+            player.x, player.y
         );
 
-        // Approach the player, but stop before overlapping them.
+        // Calculate direction toward player
+        const targetAngle = Phaser.Math.Angle.Between(
+            this.x, this.y,
+            player.x, player.y
+        );
+
+        let moveX = 0;
+        let moveY = 0;
+
+        // Approach player until reaching stopping distance
         if (distance > this.stopDistance) {
-            this.scene.physics.moveToObject(
-                this,
-                player,
-                this.speed
-            );
-        } else {
-            this.body.setVelocity(0, 0);
+            moveX = Math.cos(targetAngle) * this.speed;
+            moveY = Math.sin(targetAngle) * this.speed;
         }
 
-        const velocity = this.body.velocity;
+        // Calculate separation from nearby enemies
+        const nearbyEnemies = this.scene.enemies.getChildren();
 
+        nearbyEnemies.forEach(other => {
+            if (other === this || !other.active) return;
+
+            const dx = this.x - other.x;
+            const dy = this.y - other.y;
+
+            const separationDistance = Math.hypot(dx, dy);
+
+            if (separationDistance < this.separationDistance) {
+                let angle;
+
+                if (separationDistance < 0.01) {
+                    angle = this.separationAngle;
+                } else {
+                    angle = Math.atan2(dy, dx);
+                }
+
+                const strength =
+                    (1 - separationDistance / this.separationDistance) *
+                    this.separationStrength;
+
+                moveX += Math.cos(angle) * strength;
+                moveY += Math.sin(angle) * strength;
+            }
+        });
+
+        // Apply combined movement
+        this.body.setVelocity(moveX, moveY);
+
+        // Prevent diagonal movement from being faster
+        this.body.velocity.limit(this.speed);
+
+        // Determine facing direction
+        const velocity = this.body.velocity;
         let direction = this.currentDirection;
 
         if (Math.abs(velocity.x) > Math.abs(velocity.y)) {
@@ -138,4 +201,5 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
         this.playAnimation(action, direction);
     }
+
 }
