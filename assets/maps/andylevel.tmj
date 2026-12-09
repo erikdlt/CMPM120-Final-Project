@@ -279,9 +279,80 @@
          "visible":true,
          "x":0,
          "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":7,
+         "name":"Spawns",
+         "objects":[
+                {
+                 "height":0,
+                 "id":24,
+                 "name":"enemy",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":89.11004784689,
+                 "y":24.8038277511962
+                }, 
+                {
+                 "height":0,
+                 "id":25,
+                 "name":"enemy",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":82.6794258373206,
+                 "y":194.296650717703
+                }, 
+                {
+                 "height":0,
+                 "id":26,
+                 "name":"enemy",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":296.727272727273,
+                 "y":25.2631578947368
+                }, 
+                {
+                 "height":0,
+                 "id":27,
+                 "name":"enemy",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":299.023923444976,
+                 "y":195.215311004785
+                }, 
+                {
+                 "height":0,
+                 "id":28,
+                 "name":"player",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":false,
+                 "width":0,
+                 "x":191.540669856459,
+                 "y":109.77990430622
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
         }],
- "nextlayerid":7,
- "nextobjectid":24,
+ "nextlayerid":8,
+ "nextobjectid":30,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
@@ -342,142 +413,6 @@
          "tileheight":16,
          "tilewidth":16,
          "transparentcolor":"#ff00ff"
-        }, 
-        {
-         "columns":0,
-         "firstgid":81,
-         "grid":
-            {
-             "height":1,
-             "orientation":"orthogonal",
-             "width":1
-            },
-         "margin":0,
-         "name":"objects",
-         "spacing":0,
-         "tilecount":14,
-         "tileheight":16,
-         "tiles":[
-                {
-                 "id":0,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bridge_side.png",
-                 "imageheight":16,
-                 "imagewidth":8
-                }, 
-                {
-                 "id":1,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bridge_vertical.png",
-                 "imageheight":8,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":2,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Bush.png",
-                 "imageheight":13,
-                 "imagewidth":15
-                }, 
-                {
-                 "id":3,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Chest.png",
-                 "imageheight":16,
-                 "imagewidth":96
-                }, 
-                {
-                 "id":4,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_blue.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":5,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_orange.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":6,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Flower_pink.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":7,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Grass.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":8,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Pole.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }, 
-                {
-                 "id":9,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Quest_exclamation.png",
-                 "imageheight":12,
-                 "imagewidth":6
-                }, 
-                {
-                 "id":10,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Rock.png",
-                 "imageheight":15,
-                 "imagewidth":15
-                }, 
-                {
-                 "id":11,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Rock2.png",
-                 "imageheight":8,
-                 "imagewidth":14
-                }, 
-                {
-                 "id":12,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Shop.png",
-                 "imageheight":14,
-                 "imagewidth":48
-                }, 
-                {
-                 "id":13,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Sign.png",
-                 "imageheight":16,
-                 "imagewidth":16
-                }],
-         "tilewidth":96
-        }, 
-        {
-         "columns":0,
-         "firstgid":95,
-         "grid":
-            {
-             "height":1,
-             "orientation":"orthogonal",
-             "width":1
-            },
-         "margin":0,
-         "name":"a",
-         "spacing":0,
-         "tilecount":3,
-         "tileheight":54,
-         "tiles":[
-                {
-                 "id":0,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree.png",
-                 "imageheight":54,
-                 "imagewidth":48
-                }, 
-                {
-                 "id":1,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree_top.png",
-                 "imageheight":46,
-                 "imagewidth":48
-                }, 
-                {
-                 "id":2,
-                 "image":"Tiny Adventure Pack Plus\/Tiny Adventure Pack Plus\/Other\/Misc\/Tree\/Tree_trunk.png",
-                 "imageheight":16,
-                 "imagewidth":18
-                }],
-         "tilewidth":48
         }],
  "tilewidth":16,
  "type":"map",
