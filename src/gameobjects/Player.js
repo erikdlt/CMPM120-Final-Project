@@ -17,6 +17,19 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.weaponIndex = 0;
     this.nextAttackTime = 0;
     this.invulnerableUntil = 0;
+
+    this.currentDirection = 'down';
+    this.playAnimation('idle', this.currentDirection);
+  }
+
+  playAnimation(action, direction) {
+    const key = `player-${action}-${direction}`;
+
+    if (this.scene.anims.exists(key)) {
+        if (this.anims.currentAnim?.key !== key) {
+            this.play(key, true);
+        }
+    }
   }
 
   get weapon() {
@@ -71,26 +84,44 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   update() {
+    this.setVelocity(0);
 
-  
-  this.setVelocity(0);
+    let moving = false;
 
-  // Horizontal movement
-  if (this.keys.A.isDown) {
-    this.setVelocityX(-this.stats.speed);
-  } else if (this.keys.D.isDown) {
-    this.setVelocityX(this.stats.speed);
-  }
+    // Horizontal movement
+    if (this.keys.A.isDown) {
+        this.setVelocityX(-this.stats.speed);
+        this.currentDirection = 'left';
+        moving = true;
+    } else if (this.keys.D.isDown) {
+        this.setVelocityX(this.stats.speed);
+        this.currentDirection = 'right';
+        moving = true;
+    }
 
-  // Vertical movement
-  if (this.keys.W.isDown) {
-    this.setVelocityY(-this.stats.speed);
-  } else if (this.keys.S.isDown) {
-    this.setVelocityY(this.stats.speed);
-  }
+    // Vertical movement
+    if (this.keys.W.isDown) {
+        this.setVelocityY(-this.stats.speed);
+        if (!this.keys.A.isDown && !this.keys.D.isDown) {
+            this.currentDirection = 'up';
+        }
+        moving = true;
+    } else if (this.keys.S.isDown) {
+        this.setVelocityY(this.stats.speed);
+        if (!this.keys.A.isDown && !this.keys.D.isDown) {
+            this.currentDirection = 'down';
+        }
+        moving = true;
+    }
 
-  // Normalize diagonal speed so moving diagonally isn't 1.41x faster
-  this.body.velocity.normalize().scale(this.stats.speed);
+    // Normalize diagonal movement
+    this.body.velocity.normalize().scale(this.stats.speed);
+
+    // Play the appropriate animation
+    this.playAnimation(
+        moving ? 'walk' : 'idle',
+        this.currentDirection
+    );
 
   // Player weapon switch things
   if (Phaser.Input.Keyboard.JustDown(this.switchKey)) this.switchWeapon();

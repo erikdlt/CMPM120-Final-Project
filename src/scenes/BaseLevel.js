@@ -73,15 +73,38 @@ export default class BaseLevel extends Phaser.Scene {
         }
     );
 
-    // Load Character1's idle spritesheet
+    // Load the original player texture
     this.load.spritesheet(
-      'player',
-      'assets/characters/Char_one/Idle/Char_idle_down.png',
-      {
-        frameWidth: 16,
-        frameHeight: 16
-      }
+        'player',
+        'assets/characters/Char_one/Idle/Char_idle_down.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
     );
+
+    // Load player idle and walking spritesheets
+    const directions = ['down', 'left', 'right', 'up'];
+
+    directions.forEach(direction => {
+        this.load.spritesheet(
+            `player-idle-${direction}`,
+            `assets/characters/Char_one/Idle/Char_idle_${direction}.png`,
+            {
+                frameWidth: 16,
+                frameHeight: 16
+            }
+        );
+
+        this.load.spritesheet(
+            `player-walk-${direction}`,
+            `assets/characters/Char_one/Walk/Char_walk_${direction}.png`,
+            {
+                frameWidth: 16,
+                frameHeight: 17
+            }
+        );
+    });
 
 }
 
@@ -94,6 +117,7 @@ export default class BaseLevel extends Phaser.Scene {
 
     this.createMap();
     this.createEnemyAnimations();
+    this.createPlayerAnimations();
     this.createGroups();
     this.createPlayer();
     this.createObjectColliders();
@@ -252,11 +276,37 @@ createEnemyAnimations() {
     });
 }
 
-  createMap() {
+createPlayerAnimations() {
+    const directions = ['down', 'left', 'right', 'up'];
+
+    directions.forEach(direction => {
+        this.anims.create({
+            key: `player-idle-${direction}`,
+            frames: this.anims.generateFrameNumbers(
+                `player-idle-${direction}`,
+                { start: 0, end: 5 }
+            ),
+            frameRate: 6,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: `player-walk-${direction}`,
+            frames: this.anims.generateFrameNumbers(
+                `player-walk-${direction}`,
+                { start: 0, end: 5 }
+            ),
+            frameRate: 8,
+            repeat: -1
+        });
+    });
+}
+
+createMap() {
     const map = this.make.tilemap({ key: this.levelConfig.mapKey });
     const tilesets = TILESETS
-      .map(([name, key]) => map.addTilesetImage(name, key))
-      .filter(Boolean); // skips tilesets a given map doesn't use
+        .map(([name, key]) => map.addTilesetImage(name, key))
+        .filter(Boolean); // skips tilesets a given map doesn't use
 
     // create every tile layer by name so this works for any map
     this.mapLayers = map.layers.map(l => map.createLayer(l.name, tilesets));
@@ -271,80 +321,80 @@ createEnemyAnimations() {
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.map = map;
-  }
+}
 
-  createGroups() {
+createGroups() {
     this.playerMelee = this.physics.add.group({ allowGravity: false });
     this.playerArrows = this.physics.add.group({ allowGravity: false });
     this.enemies = this.physics.add.group({ runChildUpdate: true });
-  }
+}
 
-  createPlayer() {
+createPlayer() {
     const spawn = this.levelConfig.playerSpawn ??
         this.map.findObject('Spawns', o => o.name === 'player');
 
     this.player = new Player(this, spawn.x, spawn.y);
     this.enemySpawns = this.map.filterObjects('Spawns', o => o.name === 'enemy');
-  }
+}
 
 
-  createObjectColliders() {
-      const barrierLayer = this.map.getObjectLayer('barrier');
+createObjectColliders() {
+    const barrierLayer = this.map.getObjectLayer('barrier');
 
-      // Not every level needs object-based barriers
-      if (!barrierLayer) return;
+    // Not every level needs object-based barriers
+    if (!barrierLayer) return;
 
-      this.barriers = [];
+    this.barriers = [];
 
-      for (const object of barrierLayer.objects) {
-          if (!object.width || !object.height) continue;
+    for (const object of barrierLayer.objects) {
+        if (!object.width || !object.height) continue;
 
-          const barrier = this.add.rectangle(
-              object.x + object.width / 2,
-              object.y + object.height / 2,
-              object.width,
-              object.height
-          );
-
-          this.physics.add.existing(barrier, true);
-          barrier.setVisible(false);
-
-          this.barriers.push(barrier);
-      }
-  }
-
-
-  createColliders() {
-    // Handle tile-based collision layers
-    for (const layer of this.collisionLayers) {
-        this.physics.add.collider(this.player, layer);
-        this.physics.add.collider(this.enemies, layer);
-        this.physics.add.collider(
-            this.playerArrows,
-            layer,
-            arrow => arrow.destroy()
+        const barrier = this.add.rectangle(
+            object.x + object.width / 2,
+            object.y + object.height / 2,
+            object.width,
+            object.height
         );
+
+        this.physics.add.existing(barrier, true);
+        barrier.setVisible(false);
+
+        this.barriers.push(barrier);
     }
+}
 
-    // Handle object-based barriers
-    for (const barrier of this.barriers ?? []) {
-        this.physics.add.collider(this.player, barrier);
-        this.physics.add.collider(this.enemies, barrier);
-        this.physics.add.collider(
-            barrier,
-            this.playerArrows,
-            (_barrier, arrow) => arrow.destroy()
-        );
-    }
 
-    // Prevent enemies from overlapping each other
-    this.physics.add.collider(this.enemies, this.enemies);
+createColliders() {
+// Handle tile-based collision layers
+for (const layer of this.collisionLayers) {
+    this.physics.add.collider(this.player, layer);
+    this.physics.add.collider(this.enemies, layer);
+    this.physics.add.collider(
+        this.playerArrows,
+        layer,
+        arrow => arrow.destroy()
+    );
+}
 
-    // sword: each hitbox damages each enemy at most once
-    this.physics.add.overlap(this.playerMelee, this.enemies, (hitbox, enemy) => {
-    if (hitbox.alreadyHit.has(enemy)) return;
-    hitbox.alreadyHit.add(enemy);
-    enemy.takeDamage(hitbox.damage);
+// Handle object-based barriers
+for (const barrier of this.barriers ?? []) {
+    this.physics.add.collider(this.player, barrier);
+    this.physics.add.collider(this.enemies, barrier);
+    this.physics.add.collider(
+        barrier,
+        this.playerArrows,
+        (_barrier, arrow) => arrow.destroy()
+    );
+}
+
+// Prevent enemies from overlapping each other
+this.physics.add.collider(this.enemies, this.enemies);
+
+// sword: each hitbox damages each enemy at most once
+this.physics.add.overlap(this.playerMelee, this.enemies, (hitbox, enemy) => {
+if (hitbox.alreadyHit.has(enemy)) return;
+hitbox.alreadyHit.add(enemy);
+enemy.takeDamage(hitbox.damage);
 });
 
 // bow: arrow is consumed on hit
