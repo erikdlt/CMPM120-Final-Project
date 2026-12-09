@@ -94,6 +94,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.createMap();
     this.createGroups();
     this.createPlayer();
+    this.createObjectColliders();
     this.createColliders();
     this.setupCamera();
     this.setupWaveEvents();
@@ -108,7 +109,14 @@ export default class BaseLevel extends Phaser.Scene {
 
     // create every tile layer by name so this works for any map
     this.mapLayers = map.layers.map(l => map.createLayer(l.name, tilesets));
-    this.mapLayers.forEach(l => l.setCollisionByExclusion[-1]);
+    // Only tile layers named "Collision" should have tile collisions
+    this.collisionLayers = this.mapLayers.filter(
+        layer => layer.layer.name.toLowerCase() === 'collision'
+    );
+
+    this.collisionLayers.forEach(layer => {
+        layer.setCollisionByExclusion([-1]);
+    });
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.map = map;
@@ -121,16 +129,61 @@ export default class BaseLevel extends Phaser.Scene {
   }
 
   createPlayer() {
-    const spawn = this.map.findObject('Spawns', o => o.name === 'player');
+    const spawn = this.levelConfig.playerSpawn ??
+        this.map.findObject('Spawns', o => o.name === 'player');
+
     this.player = new Player(this, spawn.x, spawn.y);
     this.enemySpawns = this.map.filterObjects('Spawns', o => o.name === 'enemy');
   }
 
+
+  createObjectColliders() {
+      const barrierLayer = this.map.getObjectLayer('barrier');
+
+      // Not every level needs object-based barriers
+      if (!barrierLayer) return;
+
+      this.barriers = [];
+
+      for (const object of barrierLayer.objects) {
+          if (!object.width || !object.height) continue;
+
+          const barrier = this.add.rectangle(
+              object.x + object.width / 2,
+              object.y + object.height / 2,
+              object.width,
+              object.height
+          );
+
+          this.physics.add.existing(barrier, true);
+          barrier.setVisible(false);
+
+          this.barriers.push(barrier);
+      }
+  }
+
+
   createColliders() {
-    for (const layer of this.mapLayers) {
-      this.physics.add.collider(this.player, layer);
-      this.physics.add.collider(this.enemies, layer);
-      this.physics.add.collider(this.playerArrows, layer, arrow => arrow.destroy());
+    // Handle tile-based collision layers
+    for (const layer of this.collisionLayers) {
+        this.physics.add.collider(this.player, layer);
+        this.physics.add.collider(this.enemies, layer);
+        this.physics.add.collider(
+            this.playerArrows,
+            layer,
+            arrow => arrow.destroy()
+        );
+    }
+
+    // Handle object-based barriers
+    for (const barrier of this.barriers ?? []) {
+        this.physics.add.collider(this.player, barrier);
+        this.physics.add.collider(this.enemies, barrier);
+        this.physics.add.collider(
+            this.playerArrows,
+            barrier,
+            arrow => arrow.destroy()
+        );
     }
 
     // sword: each hitbox damages each enemy at most once
