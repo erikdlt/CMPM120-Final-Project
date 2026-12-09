@@ -89,6 +89,7 @@ export default class BaseLevel extends Phaser.Scene {
     // Phaser reuses scene instances on restart, so reset state here, not in the constructor
     this.waveIndex = 0;
     this.waveActive = false;
+    this.isGameOver = false;
     this.registry.set('upgrades', this.registry.get('upgrades') ?? {});
 
     this.createMap();
@@ -351,6 +352,12 @@ createEnemyAnimations() {
     enemy.takeDamage(arrow.damage);
     arrow.destroy();
 });
+
+// Player damage and health
+    this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
+    player.takeDamage(enemy.damage);
+    if (player.health <= 0) this.gameOver();
+});
   }
 
   setupCamera() {
@@ -388,7 +395,21 @@ createEnemyAnimations() {
     this.scene.start(this.levelConfig.next);
   }
 
+  gameOver() {
+    if (this.isgameOver) return;
+    this.isGameOver = true;
+
+    this.physics.pause();
+    this.player.setTint(0x555555);
+
+    this.registry.set('upgrades', {});
+    this.registry.set('weapon', 'sword');
+
+    this.time.delayedCall(1200, () => this.scene.start('Level1'));
+  }
+
   update() {
+    if (this.isGameOver) return;
     this.player.update();
 
     if (this.waveActive && this.enemies.countActive() === 0) {

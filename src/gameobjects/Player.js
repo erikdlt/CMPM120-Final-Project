@@ -16,6 +16,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.weaponOrder = ['sword', 'bow'];
     this.weaponIndex = 0;
     this.nextAttackTime = 0;
+    this.invulnerableUntil = 0;
   }
 
   get weapon() {
@@ -44,10 +45,29 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.stats = computeStats(owned);
 
     if (this.health === undefined) {
-    this.health = this.stats.maxHealth;
-  } else if (oldMaxHealth !== undefined) {
-    this.health += this.stats.maxHealth - oldMaxHealth;
+      this.health = this.stats.maxHealth;
+    } else if
+    (oldMaxHealth !== undefined) {
+      this.health += this.stats.Maxhealth - oldMaxHealth;
+    }
+
   }
+
+    takeDamage(amount) {
+    const now = this.scene.time.now;
+    if (now < this.invulnerableUntil || this.health <= 0) return;
+
+    this.health = Math.max(0, this.health - amount);
+    this.invulnerableUntil = now + 800; // ms of i-frame after hit
+
+    // Blink for length of i-frames
+    this.scene.tweens.add({
+      targets: this,
+      alpha: 0.3,
+      duration: 100,
+      yoyo: true,
+      repeat: 3
+    });
   }
 
   takeDamage(amount) {
