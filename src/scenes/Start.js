@@ -9,7 +9,7 @@ export default class Start extends Phaser.Scene {
 
     this.add.text(centerX, centerY - 140, "Swordsman's Siege", {
       fontSize: '56px',
-      color: '#ffffff',
+      color: '#6a29c5',
     }).setOrigin(0.5);
 
     this.add.text(centerX, centerY - 70, 'Choose a level', {
