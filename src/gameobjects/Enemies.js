@@ -73,6 +73,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         );
         this.damage = t.damage;
         this.stopDistance = t.stopDistance ?? 30;
+        this.attackCooldown = 1000;
+        this.nextAttackTime = 0;
 
         this.currentDirection = 'down';
         this.isActionLocked = false;
@@ -109,6 +111,44 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
                 this.isActionLocked = false;
             }
         });
+    }
+
+    attackPlayer() {
+        if (this.isActionLocked) return;
+
+        // Wait for the attack cooldown
+        if (this.scene.time.now < this.nextAttackTime) {
+            this.playAnimation('idle', this.currentDirection);
+            return;
+        }
+
+        const key = `${this.animationPrefix}-attack-${this.currentDirection}`;
+
+        // Make sure the attack animation exists
+        if (!this.scene.anims.exists(key)) {
+            console.warn(`Missing enemy animation: ${key}`);
+            return;
+        }
+
+        this.isActionLocked = true;
+        this.nextAttackTime = this.scene.time.now + this.attackCooldown;
+        this.body.setVelocity(0);
+
+        // Wait for the attack animation to finish
+        this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+            const distance = Phaser.Math.Distance.Between(
+                this.x, this.y,
+                this.scene.player.x, this.scene.player.y
+            );
+
+            if (distance <= this.stopDistance + 10) {
+                this.scene.player.takeDamage(this.damage);
+            }
+
+            this.isActionLocked = false;
+        });
+
+        this.play(key);
     }
 
     playAnimation(action, direction) {
@@ -183,23 +223,28 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.body.velocity.limit(this.speed);
 
         // Determine facing direction
-        const velocity = this.body.velocity;
         let direction = this.currentDirection;
 
-        if (Math.abs(velocity.x) > Math.abs(velocity.y)) {
-            direction = velocity.x > 0
+        if (Math.abs(player.x - this.x) > Math.abs(player.y - this.y)) {
+            direction = player.x > this.x
                 ? (this.reverseHorizontal ? 'left' : 'right')
                 : (this.reverseHorizontal ? 'right' : 'left');
-        } else if (Math.abs(velocity.y) > 0) {
-            direction = velocity.y > 0 ? 'down' : 'up';
+        } else {
+            direction = player.y > this.y ? 'down' : 'up';
         }
 
         this.currentDirection = direction;
 
-        const moving = velocity.length() > 5;
-        const action = moving ? 'walk' : 'idle';
+        // Attack when close enough to the player
+        if (distance <= this.stopDistance) {
+            this.body.setVelocity(0);
+            this.attackPlayer();
+            return;
+        }
 
-        this.playAnimation(action, direction);
+        // Otherwise, play walking animation
+        const moving = this.body.velocity.length() > 5;
+        this.playAnimation(moving ? 'walk' : 'idle', direction);
     }
 
 }
