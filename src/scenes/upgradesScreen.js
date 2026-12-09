@@ -1,5 +1,5 @@
 // UpgradeScene.js
-import { UPGRADES } from 'upgrades.js';
+import { UPGRADES } from '../gameobjects/Upgrades.js';
 
 export default class UpgradeScene extends Phaser.Scene {
   constructor() { super('UpgradeScene'); }
@@ -7,24 +7,32 @@ export default class UpgradeScene extends Phaser.Scene {
   init(data) { this.returnTo = data.from; }
 
   create() {
-    const owned = this.registry.get('upgrades') ?? {};
+  const { width, height } = this.scale;
+  const owned = this.registry.get('upgrades') ?? {};
 
-    // only offer upgrades that aren't maxed, pick up to 3 at random
-    const choices = Phaser.Utils.Array.Shuffle(
-      Object.keys(UPGRADES).filter(id => (owned[id] ?? 0) < UPGRADES[id].maxStacks)
-    ).slice(0, 3);
+  const choices = Phaser.Utils.Array.Shuffle(
+    Object.keys(UPGRADES).filter(id => (owned[id] ?? 0) < UPGRADES[id].maxStacks)
+  ).slice(0, 3);
 
-    this.add.rectangle(400, 300, 800, 600, 0x000000, 0.7);
-
-    choices.forEach((id, i) => {
-      const u = UPGRADES[id];
-      const btn = this.add.text(400, 200 + i * 90, `${u.name}\n${u.desc}`, {
-        fontSize: '20px', align: 'center', backgroundColor: '#333', padding: { x: 16, y: 10 },
-      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-
-      btn.on('pointerdown', () => this.pick(id));
-    });
+  // everything maxed: don't strand the player on an empty screen
+  if (choices.length === 0) {
+    this.scene.stop();
+    this.scene.resume(this.returnTo);
+    return;
   }
+
+  this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
+
+  choices.forEach((id, i) => {
+    const u = UPGRADES[id];
+    const y = height / 2 + (i - (choices.length - 1) / 2) * 90;
+    const btn = this.add.text(width / 2, y, `${u.name}\n${u.desc}`, {
+      fontSize: '20px', align: 'center', backgroundColor: '#333', padding: { x: 16, y: 10 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    btn.on('pointerdown', () => this.pick(id));
+  });
+}
 
   pick(id) {
     const owned = { ...(this.registry.get('upgrades') ?? {}) };

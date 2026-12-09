@@ -1,4 +1,4 @@
-import { computeStats } from "./upgrades.js";
+import { computeStats } from "./Upgrades.js";
 import { Weapons } from "./Weapons.js";
 
 export default class Player extends Phaser.Physics.Arcade.Sprite {
@@ -31,6 +31,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (now < this.nextAttackTime) return;
 
     const pointer = this.scene.input.activePointer;
+    pointer.updateWorldPoint(this.scene.cameras.main);
     const angle = Phaser.Math.Angle.Between(this.x, this.y, pointer.worldX, pointer.worldY);
 
     this.weapon.attack(this, angle);

@@ -8,7 +8,7 @@ export const Weapons = {
             const y = player.y + Math.sin(angle) * 40;
 
             // hitbox
-            const hitbox = scene.add.circle(x, y, 28, 0xffffff, 0.4);
+            const hitbox = scene.add.circle(x, y, 10, 0xffffff, 0.4);
             scene.physics.add.existing(hitbox);
             hitbox.damage = player.stats.damage;
             hitbox.alreadyHit = new Set(); //can't hit enemmy every frame
@@ -26,7 +26,7 @@ export const Weapons = {
             const arrow = scene.playerArrows.create(player.x, player.y, 'arrow');
             arrow.damage = player.stats.damage;
             arrow.setRotation(angle);
-            scene.physics.velocityFromRotation(angle, 450, arrow.body.velocity);
+            scene.physics.velocityFromRotation(angle, 220, arrow.body.velocity);
 
             scene.time.delayedCall(1500, () => arrow.destroy()); //despawn if misses
         },

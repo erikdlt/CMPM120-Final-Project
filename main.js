@@ -1,5 +1,7 @@
-import { Start } from './scenes/Start.js';
-import { Level1 } from'./scenes/Level1.js';
+import Start from './src/scenes/Start.js';
+import Level1 from './src/scenes/Level1.js';
+import Level2 from './src/scenes/Level2.js';
+import UpgradeScene from './src/scenes/upgradesScreen.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -11,9 +13,7 @@ const config = {
     backgroundColor: '#000000',
     pixelArt: true,
     physics: {default: "arcade"},
-    scene: [
-        Start, Level1, Level2, upgradesScreen, BOSS
-    ],
+    scene: [Start, Level1, Level2, UpgradeScene],
     scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH

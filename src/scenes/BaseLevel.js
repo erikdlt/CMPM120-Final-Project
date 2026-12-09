@@ -180,9 +180,9 @@ export default class BaseLevel extends Phaser.Scene {
         this.physics.add.collider(this.player, barrier);
         this.physics.add.collider(this.enemies, barrier);
         this.physics.add.collider(
-            this.playerArrows,
             barrier,
-            arrow => arrow.destroy()
+            this.playerArrows,
+            (_barrier, arrow) => arrow.destroy()
         );
     }
 
