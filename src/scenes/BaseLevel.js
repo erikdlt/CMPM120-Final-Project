@@ -92,6 +92,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.registry.set('upgrades', this.registry.get('upgrades') ?? {});
 
     this.createMap();
+    this.createEnemyAnimations();
     this.createGroups();
     this.createPlayer();
     this.createObjectColliders();
@@ -100,6 +101,155 @@ export default class BaseLevel extends Phaser.Scene {
     this.setupWaveEvents();
     this.startNextWave();
   }
+
+createEnemyAnimations() {
+    const directions = ['down', 'right', 'up', 'left'];
+
+    // ==========================================
+    // MUSHROOM
+    // 20 columns, 20-frame row offset
+    // ==========================================
+
+    directions.forEach((direction, row) => {
+        const offset = row * 20;
+
+        const animations = [
+            { action: 'idle', start: 20, end: 23, rate: 6, loop: -1 },
+            { action: 'walk', start: 24, end: 27, rate: 8, loop: -1 },
+            { action: 'attack', start: 28, end: 31, rate: 8, loop: 0 },
+            { action: 'hit', start: 32, end: 35, rate: 8, loop: 0 }
+        ];
+
+        animations.forEach(anim => {
+            this.anims.create({
+                key: `mushroom-${anim.action}-${direction}`,
+                frames: this.anims.generateFrameNumbers('mushroom', {
+                    start: anim.start + offset,
+                    end: anim.end + offset
+                }),
+                frameRate: anim.rate,
+                repeat: anim.loop
+            });
+        });
+    });
+
+
+    // ==========================================
+    // BEAR
+    // 16 columns, 16-frame row offset
+    // ==========================================
+
+    directions.forEach((direction, row) => {
+        const offset = row * 16;
+
+        const animations = [
+            { action: 'idle', start: 16, end: 19, rate: 6, loop: -1 },
+            { action: 'walk', start: 20, end: 23, rate: 8, loop: -1 },
+            { action: 'attack', start: 24, end: 27, rate: 8, loop: 0 },
+            { action: 'hit', start: 28, end: 31, rate: 8, loop: 0 }
+        ];
+
+        animations.forEach(anim => {
+            this.anims.create({
+                key: `bear-${anim.action}-${direction}`,
+                frames: this.anims.generateFrameNumbers('bear', {
+                    start: anim.start + offset,
+                    end: anim.end + offset
+                }),
+                frameRate: anim.rate,
+                repeat: anim.loop
+            });
+        });
+    });
+
+
+    // ==========================================
+    // SPIDER
+    // 16 columns, 16-frame row offset
+    // ==========================================
+
+    directions.forEach((direction, row) => {
+        const offset = row * 16;
+
+        const animations = [
+            { action: 'idle', start: 16, end: 19, rate: 6, loop: -1 },
+            { action: 'walk', start: 20, end: 23, rate: 8, loop: -1 },
+            { action: 'attack', start: 24, end: 27, rate: 8, loop: 0 },
+            { action: 'death', start: 28, end: 31, rate: 8, loop: 0 }
+        ];
+
+        animations.forEach(anim => {
+            this.anims.create({
+                key: `spider-${anim.action}-${direction}`,
+                frames: this.anims.generateFrameNumbers('spider', {
+                    start: anim.start + offset,
+                    end: anim.end + offset
+                }),
+                frameRate: anim.rate,
+                repeat: anim.loop
+            });
+        });
+    });
+
+
+    // ==========================================
+    // GHOST
+    // 16 columns, 16-frame row offset
+    // ==========================================
+
+    directions.forEach((direction, row) => {
+        const offset = row * 16;
+
+        const animations = [
+            { action: 'idle', start: 16, end: 19, rate: 6, loop: -1 },
+            { action: 'walk', start: 20, end: 23, rate: 8, loop: -1 },
+            { action: 'attack', start: 24, end: 27, rate: 8, loop: 0 },
+            { action: 'hit', start: 28, end: 31, rate: 8, loop: 0 }
+        ];
+
+        animations.forEach(anim => {
+            this.anims.create({
+                key: `ghost-${anim.action}-${direction}`,
+                frames: this.anims.generateFrameNumbers('ghost', {
+                    start: anim.start + offset,
+                    end: anim.end + offset
+                }),
+                frameRate: anim.rate,
+                repeat: anim.loop
+            });
+        });
+    });
+
+
+    // ==========================================
+    // TOAD
+    // 14 columns, 14-frame row offset
+    // Hit/Death section has 2 frames
+    // ==========================================
+
+    directions.forEach((direction, row) => {
+        const offset = row * 14;
+
+        const animations = [
+            { action: 'idle', start: 14, end: 17, rate: 6, loop: -1 },
+            { action: 'walk', start: 18, end: 21, rate: 8, loop: -1 },
+            { action: 'attack', start: 22, end: 25, rate: 8, loop: 0 },
+            { action: 'hit', start: 26, end: 27, rate: 8, loop: 0 }
+        ];
+
+        animations.forEach(anim => {
+            this.anims.create({
+                key: `toad-${anim.action}-${direction}`,
+                frames: this.anims.generateFrameNumbers('toad', {
+                    start: anim.start + offset,
+                    end: anim.end + offset
+                }),
+                frameRate: anim.rate,
+                repeat: anim.loop
+            });
+        });
+    });
+}
 
   createMap() {
     const map = this.make.tilemap({ key: this.levelConfig.mapKey });
@@ -185,6 +335,9 @@ export default class BaseLevel extends Phaser.Scene {
             (_barrier, arrow) => arrow.destroy()
         );
     }
+
+    // Prevent enemies from overlapping each other
+    this.physics.add.collider(this.enemies, this.enemies);
 
     // sword: each hitbox damages each enemy at most once
     this.physics.add.overlap(this.playerMelee, this.enemies, (hitbox, enemy) => {
