@@ -202,6 +202,7 @@ export default class BaseLevel extends Phaser.Scene {
 
   setupCamera() {
     const cam = this.cameras.main;
+    cam.setZoom(3.2);
     cam.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
     cam.startFollow(this.player, true, 0.1, 0.1);
   }
