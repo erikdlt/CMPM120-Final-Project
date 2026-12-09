@@ -106,6 +106,47 @@ export default class BaseLevel extends Phaser.Scene {
         );
     });
 
+    // Load player sword attack spritesheets
+    const swordFrames = {
+        down: { width: 23, height: 23 },
+        left: { width: 16, height: 21 },
+        right: { width: 16, height: 21 },
+        up: { width: 23, height: 18 }
+    };
+
+    directions.forEach(direction => {
+        this.load.spritesheet(
+            `player-sword-${direction}`,
+            `assets/characters/Char_one/Attack/Sword/Char_atk_${direction}.png`,
+            {
+                frameWidth: swordFrames[direction].width,
+                frameHeight: swordFrames[direction].height
+            }
+        );
+    });
+
+    // Load player bow attack spritesheets
+    directions.forEach(direction => {
+        this.load.spritesheet(
+            `player-bow-${direction}`,
+            `assets/characters/Char_one/Attack/Bow/Char_bow_${direction}.png`,
+            {
+                frameWidth: 16,
+                frameHeight: direction === 'down' ? 18 : 16
+            }
+        );
+    });
+
+    // Load sword slash effect
+    this.load.spritesheet(
+        'sword-slash',
+        'assets/effects/Sword_Slash.png',
+        {
+            frameWidth: 64,
+            frameHeight: 47
+        }
+    );
+
 }
 
   create() {
@@ -120,6 +161,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.createPlayerAnimations();
     this.createGroups();
     this.createPlayer();
+    this.createSlashAnimation();
     this.createObjectColliders();
     this.createColliders();
     this.setupCamera();
@@ -299,6 +341,40 @@ createPlayerAnimations() {
             frameRate: 8,
             repeat: -1
         });
+
+        // Sword attack animation
+        this.anims.create({
+            key: `player-attack-sword-${direction}`,
+            frames: this.anims.generateFrameNumbers(
+                `player-sword-${direction}`,
+                { start: 0, end: 5 }
+            ),
+            frameRate: 10,
+            repeat: 0
+        });
+
+        // Bow attack animation
+        this.anims.create({
+            key: `player-attack-bow-${direction}`,
+            frames: this.anims.generateFrameNumbers(
+                `player-bow-${direction}`,
+                { start: 0, end: 5 }
+            ),
+            frameRate: 10,
+            repeat: 0
+        });
+    });
+}
+
+createSlashAnimation() {
+    this.anims.create({
+        key: 'sword-slash',
+        frames: this.anims.generateFrameNumbers(
+            'sword-slash',
+            { start: 0, end: 8 }
+        ),
+        frameRate: 15,
+        repeat: 0
     });
 }
 

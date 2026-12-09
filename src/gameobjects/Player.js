@@ -19,6 +19,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.invulnerableUntil = 0;
 
     this.currentDirection = 'down';
+    this.isAttacking = false;
     this.playAnimation('idle', this.currentDirection);
   }
 
@@ -47,9 +48,34 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const pointer = this.scene.input.activePointer;
     pointer.updateWorldPoint(this.scene.cameras.main);
     const angle = Phaser.Math.Angle.Between(this.x, this.y, pointer.worldX, pointer.worldY);
+    
+    // Face the direction of the attack
+    const dx = pointer.worldX - this.x;
+    const dy = pointer.worldY - this.y;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        this.currentDirection = dx > 0 ? 'right' : 'left';
+    } else {
+        this.currentDirection = dy > 0 ? 'down' : 'up';
+    }
+
+    const weaponType = this.weaponOrder[this.weaponIndex];
 
     this.weapon.attack(this, angle);
     this.nextAttackTime = now + this.weapon.cooldown(this.stats);
+
+    // Play the matching attack animation
+    const animationKey = `player-attack-${weaponType}-${this.currentDirection}`;
+
+    if (this.scene.anims.exists(animationKey)) {
+        this.isAttacking = true;
+
+        this.once('animationcomplete', () => {
+            this.isAttacking = false;
+        });
+
+        this.play(animationKey);
+    }
   }
 
   refreshStats() {
@@ -84,6 +110,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   update() {
+    if (this.isAttacking) {
+    this.setVelocity(0);
+    return;
+  }
     this.setVelocity(0);
 
     let moving = false;
@@ -118,10 +148,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.velocity.normalize().scale(this.stats.speed);
 
     // Play the appropriate animation
-    this.playAnimation(
-        moving ? 'walk' : 'idle',
-        this.currentDirection
-    );
+    if (!this.isAttacking) {
+        this.playAnimation(
+            moving ? 'walk' : 'idle',
+            this.currentDirection
+        );
+    }
 
   // Player weapon switch things
   if (Phaser.Input.Keyboard.JustDown(this.switchKey)) this.switchWeapon();
