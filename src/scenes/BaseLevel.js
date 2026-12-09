@@ -137,16 +137,6 @@ export default class BaseLevel extends Phaser.Scene {
         );
     });
 
-    // Load sword slash effect
-    this.load.spritesheet(
-        'sword-slash',
-        'assets/effects/Sword_Slash.png',
-        {
-            frameWidth: 64,
-            frameHeight: 47
-        }
-    );
-
 }
 
   create() {
@@ -161,7 +151,6 @@ export default class BaseLevel extends Phaser.Scene {
     this.createPlayerAnimations();
     this.createGroups();
     this.createPlayer();
-    this.createSlashAnimation();
     this.createObjectColliders();
     this.createColliders();
     this.setupCamera();
@@ -363,18 +352,6 @@ createPlayerAnimations() {
             frameRate: 10,
             repeat: 0
         });
-    });
-}
-
-createSlashAnimation() {
-    this.anims.create({
-        key: 'sword-slash',
-        frames: this.anims.generateFrameNumbers(
-            'sword-slash',
-            { start: 0, end: 8 }
-        ),
-        frameRate: 15,
-        repeat: 0
     });
 }
 

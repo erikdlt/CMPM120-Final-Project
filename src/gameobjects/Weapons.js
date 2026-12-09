@@ -5,46 +5,55 @@ export const Weapons = {
         attack(player, angle) {
             const scene = player.scene;
 
-            // Position the slash slightly closer to the player
-            const slashX = player.x + Math.cos(angle) * 18;
-            const slashY = player.y + Math.sin(angle) * 18;
+            const radius = 30;
+            const arcWidth = Math.PI; // 180 degrees
 
-            // Create the visual slash
-            const slash = scene.add.sprite(slashX, slashY, 'sword-slash');
-            slash.setRotation(angle);
-            slash.setFlipY(true);
-            slash.setScale(0.6);
+            // Create the visible sword slash
+            const slash = scene.add.graphics();
+
+            slash.fillStyle(0xadd8ff, 0.35);
+    
+
+            slash.beginPath();
+            slash.moveTo(player.x, player.y);
+            slash.arc(
+                player.x,
+                player.y,
+                radius,
+                angle - arcWidth / 2,
+                angle + arcWidth / 2,
+                false
+            );
+            slash.closePath();
+            slash.fillPath();
+            slash.strokePath();
+
             slash.setDepth(player.depth + 1);
-            slash.play('sword-slash');
 
-            slash.once('animationcomplete', () => slash.destroy());
+            // Damage enemies inside the same semicircle
+            const enemies = scene.enemies.getChildren();
 
-            // Track enemies already hit by this swing
-            const alreadyHit = new Set();
+            enemies.forEach(enemy => {
+                if (!enemy.active) return;
 
-            // Create a 90-degree damage arc
-            const arcRadius = 30;
-            const arcWidth = Math.PI / 2;
-            const hitboxCount = 5;
+                const dx = enemy.x - player.x;
+                const dy = enemy.y - player.y;
 
-            for (let i = 0; i < hitboxCount; i++) {
-                const arcAngle = angle - arcWidth / 2 +
-                    (arcWidth / (hitboxCount - 1)) * i;
+                const distance = Math.hypot(dx, dy);
 
-                const x = player.x + Math.cos(arcAngle) * arcRadius;
-                const y = player.y + Math.sin(arcAngle) * arcRadius;
+                // Check whether enemy is inside the radius
+                if (distance > radius) return;
 
-                const hitbox = scene.add.circle(x, y, 10, 0xffffff, 0);
+                // Check whether enemy is in front of the player
+                const dot = dx * Math.cos(angle) + dy * Math.sin(angle);
 
-                scene.physics.add.existing(hitbox);
+                if (dot >= 0) {
+                    enemy.takeDamage(player.stats.damage);
+                }
+            });
 
-                hitbox.damage = player.stats.damage;
-                hitbox.alreadyHit = alreadyHit;
-
-                scene.playerMelee.add(hitbox);
-
-                scene.time.delayedCall(120, () => hitbox.destroy());
-            }
+            // Remove the visual slash
+            scene.time.delayedCall(150, () => slash.destroy());
         },
     },
 
