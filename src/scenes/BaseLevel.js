@@ -27,6 +27,52 @@ export default class BaseLevel extends Phaser.Scene {
     this.load.image('tiles_water', 'assets/tilesets/TS_Water.png');
     this.load.image('tiles_dirt_water', 'assets/tilesets/TS_Dirt_Water.png');
 
+    // load enemies
+    this.load.spritesheet(
+        'mushroom',
+        'assets/enemies/Mushrooms_16x16.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
+    );
+
+    this.load.spritesheet(
+        'bear',
+        'assets/enemies/Bear_16x16.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
+    );
+
+    this.load.spritesheet(
+        'ghost',
+        'assets/enemies/Ghost_16x16.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
+    );
+
+    this.load.spritesheet(
+        'toad',
+        'assets/enemies/Toad_16x16.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
+    );
+
+    this.load.spritesheet(
+        'spider',
+        'assets/enemies/Spider_16x16.png',
+        {
+            frameWidth: 16,
+            frameHeight: 16
+        }
+    );
+
     // Load Character1's idle spritesheet
     this.load.spritesheet(
       'player',
@@ -36,6 +82,7 @@ export default class BaseLevel extends Phaser.Scene {
         frameHeight: 16
       }
     );
+
 }
 
   create() {
@@ -61,7 +108,7 @@ export default class BaseLevel extends Phaser.Scene {
 
     // create every tile layer by name so this works for any map
     this.mapLayers = map.layers.map(l => map.createLayer(l.name, tilesets));
-    this.mapLayers.forEach(l => l.setCollisionByProperty({ collides: true }));
+    this.mapLayers.forEach(l => l.setCollisionByExclusion[-1]);
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.map = map;
@@ -117,6 +164,7 @@ export default class BaseLevel extends Phaser.Scene {
     // scene event listeners survive restarts, so remove this one or it will stack up
     this.events.once('shutdown', () => this.events.off('resume', onResume));
   }
+
 
   startNextWave() {
     const wave = this.levelConfig.waves[this.waveIndex];

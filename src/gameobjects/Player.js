@@ -1,4 +1,4 @@
-import { computeStats } from "./Upgrades.js";
+import { computeStats } from "./upgrades.js";
 import { Weapons } from "./Weapons.js";
 
 export default class Player extends Phaser.Physics.Arcade.Sprite {
