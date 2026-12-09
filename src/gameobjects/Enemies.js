@@ -4,7 +4,7 @@ export const ENEMY_TYPES = {
         frame: 20,
         hp: 10,
         speed: 70,
-        damage: 5,
+        damage: 7,
         stopDistance: 30,
         speedVariation: 0.1,
         reverseHorizontal: true
@@ -14,7 +14,7 @@ export const ENEMY_TYPES = {
         frame: 16,
         hp: 25,
         speed: 50,
-        damage: 10,
+        damage: 15,
         stopDistance: 40,
         speedVariation: 0.1,
         reverseHorizontal: false
@@ -35,7 +35,7 @@ export const ENEMY_TYPES = {
         frame: 16,
         hp: 15,
         speed: 60,
-        damage: 3,
+        damage: 5,
         stopDistance: 25,
         speedVariation: 0.15,
         reverseHorizontal: false

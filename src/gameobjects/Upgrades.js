@@ -1,5 +1,5 @@
 
-export const BASE_STATS = { speed: 160, maxHealth: 100, damage: 10, fireDelay: 400 };
+export const BASE_STATS = { speed: 120, maxHealth: 50, damage: 10, fireDelay: 400 };
 
 export const UPGRADES = {
   speed:  { name: 'Speed',  desc: '+15% move speed', maxStacks: 3, apply: s => { s.speed *= 1.15; } },

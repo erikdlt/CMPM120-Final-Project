@@ -48,7 +48,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.health = this.stats.maxHealth;
     } else if
     (oldMaxHealth !== undefined) {
-      this.health += this.stats.Maxhealth - oldMaxHealth;
+      this.health += this.stats.maxHealth - oldMaxHealth;
     }
 
   }
@@ -68,16 +68,6 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       yoyo: true,
       repeat: 3
     });
-  }
-
-  takeDamage(amount) {
-      this.health -= amount;
-
-      if (this.health < 0) {
-          this.health = 0;
-      }
-
-      console.log(`Player health: ${this.health}`);
   }
 
   update() {
