@@ -138,6 +138,8 @@ export default class BaseLevel extends Phaser.Scene {
         );
     });
 
+    this.load.image('arrow', 'assets/effects/arrow.png');
+
     // Load health bar pieces
     this.load.spritesheet(
         'health-pieces',

@@ -93,6 +93,8 @@ export const Weapons = {
                 'arrow'
             );
 
+            arrow.setScale(0.04);
+            arrow.body.setSize(304, 128);
             arrow.damage = player.stats.damage;
             arrow.setRotation(angle);
             scene.physics.velocityFromRotation(
@@ -101,7 +103,7 @@ export const Weapons = {
                 arrow.body.velocity
             );
 
-            scene.time.delayedCall(1500, () => arrow.destroy());
+            scene.time.delayedCall(2500, () => arrow.destroy());
         },
     },
 };
