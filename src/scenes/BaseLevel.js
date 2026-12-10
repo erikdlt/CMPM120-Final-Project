@@ -147,6 +147,17 @@ export default class BaseLevel extends Phaser.Scene {
         }
     );
 
+    // Load sound effects
+    const soundNames = [
+        'newWave', 'sword', 'levelClear', 'selectedUpgrade',
+        'bearHit', 'mushroomHit', 'spiderHit', 'ghostHit',
+        'playerHit', 'gameOver', 'enemyDeath', 'arrow'
+    ];
+
+    soundNames.forEach(name => {
+        this.load.audio(name, `assets/audio/${name}.wav`);
+    });
+
 }
 
   create() {
