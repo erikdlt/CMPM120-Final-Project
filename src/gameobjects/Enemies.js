@@ -3,8 +3,8 @@ export const ENEMY_TYPES = {
         texture: 'mushroom',
         frame: 20,
         hp: 10,
-        speed: 70,
-        damage: 7,
+        speed: 85,
+        damage: 3,
         stopDistance: 24,
         weight: 1,
         speedVariation: 0.1,
@@ -17,6 +17,8 @@ export const ENEMY_TYPES = {
         speed: 50,
         damage: 15,
         stopDistance: 34,
+        attackRange: 58,
+        attackCooldown: 2000,
         weight: 5,
         speedVariation: 0.1,
         reverseHorizontal: false
@@ -79,6 +81,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         );
         this.damage = t.damage;
         this.stopDistance = t.stopDistance ?? 20;
+        this.attackRange = t.attackRange ?? this.stopDistance;
+        this.attackCooldown = t.attackCooldown ?? 1000;
         this.weight = t.weight ?? 1;
 
         // Make enemies much harder to push
@@ -89,7 +93,6 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.body.mass = this.weight;
 
         this.knockbackUntil = 0;
-        this.attackCooldown = 1000;
         this.nextAttackTime = 0;
 
         this.currentDirection = 'down';
@@ -97,6 +100,18 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.separationStrength = 45;
         this.separationDistance = 28;
         this.separationAngle = Phaser.Math.FloatBetween(0, Math.PI * 2);
+        
+        this.mushroomDirection = Phaser.Math.FloatBetween(0, Math.PI * 2);
+        this.nextDirectionChange = 0;
+
+        this.isBumping = false;
+        this.bumpUntil = 0;
+        this.bumpCooldown = 0;
+        this.hasHitDuringBump = false;
+
+        this.isRetreating = false;
+        this.retreatUntil = 0;
+        this.retreatAngle = 0;
 
         this.playAnimation('idle', this.currentDirection);
         this.createHealthBar();
@@ -230,7 +245,6 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
         const key = `${this.animationPrefix}-attack-${this.currentDirection}`;
 
-        // Make sure the attack animation exists
         if (!this.scene.anims.exists(key)) {
             console.warn(`Missing enemy animation: ${key}`);
             return;
@@ -240,7 +254,74 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.nextAttackTime = this.scene.time.now + this.attackCooldown;
         this.body.setVelocity(0);
 
-        this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+        // Special bear attack
+        if (this.typeId === 'bear') {
+            const angle = Phaser.Math.Angle.Between(
+                this.x, this.y,
+                this.scene.player.x, this.scene.player.y
+            );
+
+            const directionX = Math.cos(angle);
+            const directionY = Math.sin(angle);
+
+            // Start the attack animation
+            this.play(key);
+
+            // Brief wind-up, then lunge forward
+            this.scene.time.delayedCall(150, () => {
+                if (!this.active) return;
+
+                this.body.setVelocity(
+                    directionX * 180,
+                    directionY * 180
+                );
+
+                // Stop the forward lunge
+                this.scene.time.delayedCall(180, () => {
+                    if (!this.active) return;
+                    this.body.setVelocity(0);
+                });
+            });
+
+            // Finish the attack after the animation
+            this.once('animationcomplete', () => {
+                if (!this.active) return;
+
+                if (this.hp <= 0) {
+                    this.healthBar.destroy();
+                    this.destroy();
+                    return;
+                }
+
+                const distance = Phaser.Math.Distance.Between(
+                    this.x, this.y,
+                    this.scene.player.x, this.scene.player.y
+                );
+
+                // Only deal damage if the lunge brought the bear close enough
+                if (distance <= this.stopDistance + 10) {
+                    this.scene.player.takeDamage(this.damage);
+                }
+
+                // Retreat backward after slashing
+                this.body.setVelocity(
+                    -directionX * 150,
+                    -directionY * 150
+                );
+
+                this.scene.time.delayedCall(180, () => {
+                    if (!this.active) return;
+
+                    this.body.setVelocity(0);
+                    this.isActionLocked = false;
+                });
+            });
+
+            return;
+        }
+
+        // Normal attack behavior for all other enemies
+        this.once('animationcomplete', () => {
             if (this.hp <= 0) {
                 this.healthBar.destroy();
                 this.destroy();
@@ -296,8 +377,77 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         let moveX = 0;
         let moveY = 0;
 
-        // Approach player until reaching stopping distance
-        if (distance > this.stopDistance) {
+        if (this.typeId === 'mushroom') {
+            const now = this.scene.time.now;
+
+            // Start a bump attack occasionally when nearby
+            if (
+                !this.isBumping &&
+                !this.isRetreating &&
+                distance < 65 &&
+                now >= this.bumpCooldown
+            ) {
+                this.isBumping = true;
+                this.bumpUntil = now + 250;
+                this.bumpCooldown = now + 1500;
+                this.bumpAngle = targetAngle;
+                this.hasHitDuringBump = false;
+            }
+
+            // Rush toward the player
+            if (this.isBumping) {
+                moveX = Math.cos(this.bumpAngle) * this.speed * 2.2;
+                moveY = Math.sin(this.bumpAngle) * this.speed * 2.2;
+
+                if (now >= this.bumpUntil) {
+                    this.isBumping = false;
+                    this.isRetreating = true;
+                    this.retreatUntil = now + 300;
+
+                    // Run directly away from the player
+                    this.retreatAngle = targetAngle + Math.PI;
+                }
+            }
+
+            // Run away after attacking
+            else if (this.isRetreating) {
+                moveX = Math.cos(this.retreatAngle) * this.speed * 1.8;
+                moveY = Math.sin(this.retreatAngle) * this.speed * 1.8;
+
+                if (now >= this.retreatUntil) {
+                    this.isRetreating = false;
+                    this.nextDirectionChange = 0;
+                }
+            }
+
+            // Wander continuously around the player
+            else if (distance > 85) {
+                // Chase if too far away
+                moveX = Math.cos(targetAngle) * this.speed;
+                moveY = Math.sin(targetAngle) * this.speed;
+            } else {
+                // Pick a new random direction periodically
+                if (now >= this.nextDirectionChange) {
+                    this.mushroomDirection += Phaser.Math.FloatBetween(
+                        -Math.PI * 0.9,
+                        Math.PI * 0.9
+                    );
+
+                    this.nextDirectionChange =
+                        now + Phaser.Math.Between(250, 550);
+                }
+
+                moveX = Math.cos(this.mushroomDirection) * this.speed;
+                moveY = Math.sin(this.mushroomDirection) * this.speed;
+
+                // Gently steer back toward the player if wandering too far
+                if (distance > 55) {
+                    moveX += Math.cos(targetAngle) * 35;
+                    moveY += Math.sin(targetAngle) * 35;
+                }
+            }
+        } else if (distance > this.stopDistance) {
+            // Other enemies approach normally
             moveX = Math.cos(targetAngle) * this.speed;
             moveY = Math.sin(targetAngle) * this.speed;
         }
@@ -351,7 +501,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.currentDirection = direction;
 
         // Attack when close enough to the player
-        if (distance <= this.stopDistance) {
+        if (distance <= this.attackRange) {
             this.body.setVelocity(0);
             this.attackPlayer();
             return;

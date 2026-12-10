@@ -561,7 +561,26 @@ this.physics.add.collider(
 this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
     if (enemy.typeId === 'ghost') return;
 
+    // Mushrooms only deal damage during their bump attack
+    if (enemy.typeId === 'mushroom') {
+        if (!enemy.isBumping || enemy.hasHitDuringBump) return;
+
+        enemy.hasHitDuringBump = true;
+
+        // Knock the player away from the mushroom
+        const angle = Phaser.Math.Angle.Between(
+            enemy.x, enemy.y,
+            player.x, player.y
+        );
+
+        player.body.setVelocity(
+            Math.cos(angle) * 150,
+            Math.sin(angle) * 150
+        );
+    }
+
     player.takeDamage(enemy.damage);
+
     if (player.health <= 0) this.gameOver();
 });
 
