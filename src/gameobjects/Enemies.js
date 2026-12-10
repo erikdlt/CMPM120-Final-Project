@@ -39,7 +39,7 @@ export const ENEMY_TYPES = {
         texture: "spider",
         frame: 16,
         hp: 15,
-        speed: 60,
+        speed: 45,
         damage: 5,
         weight: 2,
         stopDistance: 21,
@@ -52,9 +52,9 @@ export const ENEMY_TYPES = {
         frame: 16,
         hp: 50,
         speed: 40,
-        damage: 15,
+        damage: 8,
         weight: 0.5,
-        stopDistance: 35,
+        stopDistance: 150,
         speedVariation: 0.1,
         reverseHorizontal: false
     }
@@ -101,6 +101,9 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.separationDistance = 28;
         this.separationAngle = Phaser.Math.FloatBetween(0, Math.PI * 2);
         
+        this.spiderMoving = true;
+        this.spiderNextChange = 0;
+
         this.mushroomDirection = Phaser.Math.FloatBetween(0, Math.PI * 2);
         this.nextDirectionChange = 0;
 
@@ -343,6 +346,44 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.play(key);
     }
 
+    fireGhostProjectile() {
+        const player = this.scene.player;
+
+        const angle = Phaser.Math.Angle.Between(
+            this.x, this.y,
+            player.x, player.y
+        );
+
+        // Spawn slightly in front of the ghost
+        const projectile = this.scene.physics.add.image(
+            this.x + Math.cos(angle) * 12,
+            this.y + Math.sin(angle) * 12,
+            'ghost',
+            30
+        );
+
+        this.scene.ghostProjectiles.add(projectile);
+
+        projectile.setDepth(this.depth);
+        projectile.setData('owner', this);
+
+        // Travel toward the player's current position
+        projectile.body.setAllowGravity(false);
+        projectile.setVelocity(
+            Math.cos(angle) * 120,
+            Math.sin(angle) * 120
+        );
+
+        // Fade near the end of its travel
+        this.scene.tweens.add({
+            targets: projectile,
+            alpha: 0,
+            delay: 1450,
+            duration: 350,
+            onComplete: () => projectile.destroy()
+        });
+    }
+
     playAnimation(action, direction) {
         const key = `${this.animationPrefix}-${action}-${direction}`;
 
@@ -446,8 +487,41 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
                     moveY += Math.sin(targetAngle) * 35;
                 }
             }
+
+        } else if (this.typeId === 'spider') {
+            const now = this.scene.time.now;
+
+            if (now >= this.spiderNextChange) {
+                this.spiderMoving = !this.spiderMoving;
+
+                // Short pauses, followed by longer walking periods
+                this.spiderNextChange = now + (
+                    this.spiderMoving
+                        ? Phaser.Math.Between(500, 800)
+                        : Phaser.Math.Between(150, 250)
+                );
+            }
+
+            if (distance > this.stopDistance && this.spiderMoving) {
+                moveX = Math.cos(targetAngle) * this.speed;
+                moveY = Math.sin(targetAngle) * this.speed;
+            }
+        } else if (this.typeId === 'ghost') {
+            if (distance > this.stopDistance) {
+                moveX = Math.cos(targetAngle) * this.speed;
+                moveY = Math.sin(targetAngle) * this.speed;
+            } else {
+                moveX = 0;
+                moveY = 0;
+
+                if (this.scene.time.now >= this.nextAttackTime) {
+                    this.nextAttackTime = this.scene.time.now + 1600;
+
+                    this.playAnimation('attack', this.currentDirection);
+                    this.fireGhostProjectile();
+                }
+            }
         } else if (distance > this.stopDistance) {
-            // Other enemies approach normally
             moveX = Math.cos(targetAngle) * this.speed;
             moveY = Math.sin(targetAngle) * this.speed;
         }
@@ -501,7 +575,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.currentDirection = direction;
 
         // Attack when close enough to the player
-        if (distance <= this.attackRange) {
+        if (this.typeId !== 'ghost' && distance <= this.stopDistance) {
             this.body.setVelocity(0);
             this.attackPlayer();
             return;
