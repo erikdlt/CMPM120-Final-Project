@@ -163,6 +163,11 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     takeDamage(amount) {
         this.hp -= amount;
+        // Play enemy death sound once
+        if (this.hp <= 0 && !this.hasPlayedDeathSound) {
+            this.hasPlayedDeathSound = true;
+            this.scene.sound.play('enemyDeath');
+        }
         this.updateHealthBar();
         // Flash red when taking damage
         if (this.damageTintEvent) {
@@ -257,6 +262,11 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.nextAttackTime = this.scene.time.now + this.attackCooldown;
         this.body.setVelocity(0);
 
+        // Play attack sound for monsters that have one
+        if (this.typeId === 'bear' || this.typeId === 'spider') {
+            this.scene.sound.play(`${this.typeId}Hit`);
+        }
+
         // Special bear attack
         if (this.typeId === 'bear') {
             const angle = Phaser.Math.Angle.Between(
@@ -348,7 +358,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     fireGhostProjectile() {
         const player = this.scene.player;
-
+        this.scene.sound.play('ghostHit');
         const angle = Phaser.Math.Angle.Between(
             this.x, this.y,
             player.x, player.y
@@ -430,6 +440,9 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
             ) {
                 this.isBumping = true;
                 this.bumpUntil = now + 250;
+
+                this.scene.sound.play('mushroomHit');
+
                 this.bumpCooldown = now + 1500;
                 this.bumpAngle = targetAngle;
                 this.hasHitDuringBump = false;

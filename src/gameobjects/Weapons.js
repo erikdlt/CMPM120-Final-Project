@@ -6,7 +6,7 @@ export const Weapons = {
 
         attack(player, angle) {
             const scene = player.scene;
-
+            scene.sound.play('sword');
             const radius = 30;
             const arcWidth = Math.PI;
 
@@ -87,6 +87,7 @@ export const Weapons = {
 
         attack(player, angle) {
             const scene = player.scene;
+            scene.sound.play('arrow');
             const arrow = scene.playerArrows.create(
                 player.x,
                 player.y,

@@ -616,12 +616,14 @@ this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
   }
 
   completeLevel() {
+    this.sound.play('levelClear');
     this.scene.start(this.levelConfig.next);
   }
 
   gameOver() {
     if (this.isgameOver) return;
     this.isGameOver = true;
+    this.sound.play('gameOver');
 
     this.physics.pause();
     this.player.setTint(0x555555);
@@ -640,6 +642,7 @@ this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
     if (this.waveActive && this.enemies.countActive() === 0) {
       this.waveActive = false;
       this.waveIndex++;
+      this.sound.play('newWave');
       this.scene.pause();
       this.scene.launch('UpgradeScene', { from: this.scene.key });
     }

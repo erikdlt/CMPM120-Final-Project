@@ -99,6 +99,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (now < this.invulnerableUntil || this.health <= 0) return;
 
     this.health = Math.max(0, this.health - amount);
+    this.scene.sound.play('playerHit');
     this.invulnerableUntil = now + 800; // ms of i-frame after hit
 
     // Blink for length of i-frames
