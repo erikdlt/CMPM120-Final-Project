@@ -21,6 +21,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.currentDirection = 'down';
     this.isAttacking = false;
     this.playAnimation('idle', this.currentDirection);
+
+    this.buffs = {}
   }
 
   playAnimation(action, direction) {
@@ -109,7 +111,30 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
+  heal(amount) {
+  this.health = Math.min(this.stats.maxHealth, this.health + amount);
+}
+
+  addBuff(id, stat, mult, duration) {
+    // keyed by id, so grabbing another one refreshes the timer instead of stacking
+    this.buffs[id] = { stat, mult, until: this.scene.time.now + duration };
+}
+
+// upgrade-based value x any active buffs
+  getStat(name) {
+    const now = this.scene.time.now;
+    let value = this.stats[name];
+    for (const b of Object.values(this.buffs)) {
+      if (b.stat === name && now < b.until) value *= b.mult;
+    }
+  return value;
+}
+
   update() {
+    const speed = this.getStat('speed');
+
+    if (speed > this.stats.speed) this.setTint(0x66bbf); else this.clearTint();
+
     if (this.isAttacking) {
     this.setVelocity(0);
     return;
@@ -120,24 +145,24 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Horizontal movement
     if (this.keys.A.isDown) {
-        this.setVelocityX(-this.stats.speed);
+        this.setVelocityX(-speed);
         this.currentDirection = 'left';
         moving = true;
     } else if (this.keys.D.isDown) {
-        this.setVelocityX(this.stats.speed);
+        this.setVelocityX(speed);
         this.currentDirection = 'right';
         moving = true;
     }
 
     // Vertical movement
     if (this.keys.W.isDown) {
-        this.setVelocityY(-this.stats.speed);
+        this.setVelocityY(-speed);
         if (!this.keys.A.isDown && !this.keys.D.isDown) {
             this.currentDirection = 'up';
         }
         moving = true;
     } else if (this.keys.S.isDown) {
-        this.setVelocityY(this.stats.speed);
+        this.setVelocityY(speed);
         if (!this.keys.A.isDown && !this.keys.D.isDown) {
             this.currentDirection = 'down';
         }
@@ -145,7 +170,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     // Normalize diagonal movement
-    this.body.velocity.normalize().scale(this.stats.speed);
+    this.body.velocity.normalize().scale(speed);
 
     // Play the appropriate animation
     if (!this.isAttacking) {

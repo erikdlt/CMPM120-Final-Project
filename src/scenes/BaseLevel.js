@@ -1,6 +1,7 @@
 // BaseLevel.js
 import Player from '../gameobjects/Player.js';
 import Enemy from '../gameobjects/Enemies.js';
+import { POWERUPS } from '../gameobjects/Powerups.js';
 
 const TILESETS = [
   ['TS_Dirt',  'tiles_dirt'],
@@ -156,6 +157,12 @@ export default class BaseLevel extends Phaser.Scene {
     this.isGameOver = false;
     this.registry.set('upgrades', this.registry.get('upgrades') ?? {});
 
+    if (!this.textures.exists('pickup')) {
+    const g = this.make.graphics({ add: false });
+    g.fillStyle(0xffffff).fillCircle(5, 5, 5);
+    g.generateTexture('pickup', 10, 10);
+    g.destroy();
+
     this.createMap();
     this.createEnemyAnimations();
     this.createPlayerAnimations();
@@ -167,6 +174,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.setupCamera();
     this.setupWaveEvents();
     this.startNextWave();
+}
   }
 
 createEnemyAnimations() {
@@ -447,12 +455,15 @@ createGroups() {
     this.playerMelee = this.physics.add.group({ allowGravity: false });
     this.playerArrows = this.physics.add.group({ allowGravity: false });
     this.enemies = this.physics.add.group({ runChildUpdate: true });
+    this.pickups = this.physics.add.group({ allowGravity: false });
 }
 
 createPlayer() {
     const spawn = this.levelConfig.playerSpawn ??
         this.map.findObject('Spawns', o => o.name === 'player');
 
+    const pickupLayer = this.map.getObjectLayer('Pickups');
+    this.pickupSpawns = pickupLayer ? pickupLayer.objects : [];
     this.player = new Player(this, spawn.x, spawn.y);
     this.enemySpawns = this.map.filterObjects('Spawns', o => o.name === 'enemy');
 }
@@ -551,6 +562,11 @@ this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
     player.takeDamage(enemy.damage);
     if (player.health <= 0) this.gameOver();
 });
+
+this.physics.add.overlap(this.player, this.pickups, (player, pickup) => {
+  if (POWERUPS[pickup.powerupId].apply(player) === false) return; // e.g. health at full
+  pickup.destroy();
+});
   }
 
   setupCamera() {
@@ -574,6 +590,7 @@ this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
 
 
   startNextWave() {
+    this.spawnWavePickups();
     const wave = this.levelConfig.waves[this.waveIndex];
     for (const { type, count } of wave) {
       for (let i = 0; i < count; i++) {
@@ -600,6 +617,19 @@ this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
 
     this.time.delayedCall(1200, () => this.scene.start('Level1'));
   }
+
+  spawnPickup(x, y) {
+  const id = Phaser.Utils.Array.GetRandom(Object.keys(POWERUPS));
+  const pickup = this.pickups.create(x, y, 'pickup').setTint(POWERUPS[id].color);
+  pickup.powerupId = id; // not "type": Phaser game objects already use that property
+}
+
+  spawnWavePickups(count = 2) {
+  this.pickups.clear(true, true); // remove leftovers from the last wave
+  Phaser.Utils.Array.Shuffle([...this.pickupSpawns])
+    .slice(0, count)
+    .forEach(p => this.spawnPickup(p.x, p.y));
+}
 
   update() {
     this.updatePlayerHealthBar();

@@ -5,7 +5,7 @@ export default class Level2 extends BaseLevel {
     super('Level2', {
       mapKey: 'andyMap',
       mapPath: 'assets/maps/andylevel.tmj',
-      next: 'BOSS.js',
+      next: 'WinScreen',
       waves: [
         [{ type: 'mushroom', count: 2 }],
         [{ type: 'spider', count: 3 }],
