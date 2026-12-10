@@ -5,7 +5,8 @@ export const ENEMY_TYPES = {
         hp: 10,
         speed: 70,
         damage: 7,
-        stopDistance: 30,
+        stopDistance: 24,
+        weight: 1,
         speedVariation: 0.1,
         reverseHorizontal: true
     },
@@ -15,7 +16,8 @@ export const ENEMY_TYPES = {
         hp: 25,
         speed: 50,
         damage: 15,
-        stopDistance: 40,
+        stopDistance: 34,
+        weight: 5,
         speedVariation: 0.1,
         reverseHorizontal: false
     },
@@ -25,7 +27,8 @@ export const ENEMY_TYPES = {
         hp: 30,
         speed: 35,
         damage: 13,
-        stopDistance: 35,
+        weight: 3,
+        stopDistance: 30,
         speedVariation: 0.1,
         reverseHorizontal: false
     },
@@ -36,7 +39,8 @@ export const ENEMY_TYPES = {
         hp: 15,
         speed: 60,
         damage: 5,
-        stopDistance: 25,
+        weight: 2,
+        stopDistance: 21,
         speedVariation: 0.15,
         reverseHorizontal: false
     },
@@ -47,6 +51,7 @@ export const ENEMY_TYPES = {
         hp: 50,
         speed: 40,
         damage: 15,
+        weight: 0.5,
         stopDistance: 35,
         speedVariation: 0.1,
         reverseHorizontal: false
@@ -73,7 +78,17 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
             1 + (t.speedVariation ?? 0)
         );
         this.damage = t.damage;
-        this.stopDistance = t.stopDistance ?? 30;
+        this.stopDistance = t.stopDistance ?? 20;
+        this.weight = t.weight ?? 1;
+
+        // Make enemies much harder to push
+        this.body.mass = 20 * this.weight;
+        this.weight = t.weight ?? 1;
+
+        // Heavier enemies are harder to push
+        this.body.mass = this.weight;
+
+        this.knockbackUntil = 0;
         this.attackCooldown = 1000;
         this.nextAttackTime = 0;
 
@@ -131,6 +146,19 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     takeDamage(amount) {
         this.hp -= amount;
         this.updateHealthBar();
+        // Flash red when taking damage
+        if (this.damageTintEvent) {
+            this.damageTintEvent.remove();
+        }
+
+        this.setTint(0xff3333);
+
+        this.damageTintEvent = this.scene.time.delayedCall(500, () => {
+            if (this.active) {
+                this.clearTint();
+            }
+        });
+        this.applyKnockback();
 
         // Don't interrupt an animation already playing
         if (this.isActionLocked) return;
@@ -156,6 +184,38 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
             } else {
                 this.isActionLocked = false;
             }
+        });
+    }
+
+    applyKnockback() {
+        const player = this.scene.player;
+
+        const angle = Phaser.Math.Angle.Between(
+            player.x, player.y,
+            this.x, this.y
+        );
+
+        // Lighter enemies receive stronger knockback
+        const strength = 150 / Math.sqrt(this.weight);
+
+        this.body.setVelocity(
+            Math.cos(angle) * strength,
+            Math.sin(angle) * strength
+        );
+
+        this.knockbackUntil = this.scene.time.now + 180;
+    }
+
+    shakeWhenPushed() {
+        if (this.pushShakeTween?.isPlaying()) return;
+
+        this.pushShakeTween = this.scene.tweens.add({
+            targets: this,
+            angle: { from: -3, to: 3 },
+            duration: 45,
+            yoyo: true,
+            repeat: 2,
+            onComplete: () => this.setAngle(0)
         });
     }
 
@@ -217,6 +277,9 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     update() {
         this.healthBar.setPosition(this.x, this.y - 14);
         if (this.isActionLocked) return;
+
+        // Let knockback movement finish before resuming AI
+        if (this.scene.time.now < this.knockbackUntil) return;
         const player = this.scene.player;
 
         const distance = Phaser.Math.Distance.Between(

@@ -523,8 +523,31 @@ enemy.takeDamage(hitbox.damage);
     arrow.destroy();
 });
 
-// Player damage and health
-    this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
+// Physical collision between player and enemies
+// Ghosts are excluded because they can pass through the player
+this.physics.add.collider(
+    this.player,
+    this.enemies,
+    null,
+    (player, enemy) => enemy.typeId !== 'ghost'
+);
+
+// Physical collision with enemies
+this.physics.add.collider(
+    this.player,
+    this.enemies,
+    (player, enemy) => {
+        if (player.body.velocity.length() > 5) {
+            enemy.shakeWhenPushed();
+        }
+    },
+    (player, enemy) => enemy.typeId !== 'ghost'
+);
+
+// Contact damage
+this.physics.add.overlap(this.player, this.enemies, (player, enemy) => {
+    if (enemy.typeId === 'ghost') return;
+
     player.takeDamage(enemy.damage);
     if (player.health <= 0) this.gameOver();
 });
