@@ -137,6 +137,16 @@ export default class BaseLevel extends Phaser.Scene {
         );
     });
 
+    // Load health bar pieces
+    this.load.spritesheet(
+        'health-pieces',
+        'assets/UI/Round_LBs_8x8.png',
+        {
+            frameWidth: 8,
+            frameHeight: 8
+        }
+    );
+
 }
 
   create() {
@@ -151,6 +161,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.createPlayerAnimations();
     this.createGroups();
     this.createPlayer();
+    this.createPlayerHealthBar();
     this.createObjectColliders();
     this.createColliders();
     this.setupCamera();
@@ -355,6 +366,62 @@ createPlayerAnimations() {
     });
 }
 
+createPlayerHealthBar() {
+    const barX = 450;
+    const barY = 250;
+    const scale = 2;
+    const spacing = 3 * scale;
+
+    this.playerHealthBar = this.add.container(barX, barY);
+
+    const left = this.add.image(0, 0, 'health-pieces', 42);
+    const middle1 = this.add.image(4 * scale, 0, 'health-pieces', 43);
+    const middle2 = this.add.image(7 * scale, 0, 'health-pieces', 43);
+    const middle3 = this.add.image(10 * scale, 0, 'health-pieces', 43);
+    const middle4 = this.add.image(13 * scale, 0, 'health-pieces', 43);
+    const right = this.add.image(16 * scale, 0, 'health-pieces', 44);
+    [left, middle1, middle2, middle3, middle4, right].forEach(piece => {
+        piece.setScale(scale);
+        piece.setOrigin(0, 0);
+    });
+
+    this.playerHealthBar.add([
+        left, middle1, middle2, middle3, middle4, right
+    ]);
+
+    this.playerHealthBar.setScrollFactor(0);
+    this.playerHealthBar.setDepth(10000);
+}
+
+updatePlayerHealthBar() {
+    const healthPercent = Phaser.Math.Clamp(
+        this.player.health / this.player.stats.maxHealth,
+        0,
+        1
+    );
+
+    const pieces = this.playerHealthBar.list;
+
+    // Left end cap
+    pieces[0].setFrame(healthPercent > 0 ? 42 : 54);
+
+    // Four middle pieces
+    const middlePieces = pieces.slice(1, 5);
+
+    middlePieces.forEach((piece, index) => {
+        const piecePercent = (index + 1) / middlePieces.length;
+
+        if (healthPercent >= piecePercent) {
+            piece.setFrame(43);
+        } else {
+            piece.setFrame(55);
+        }
+    });
+
+    // Right end cap
+    pieces[5].setFrame(healthPercent >= 1 ? 44 : 56);
+}
+
 createMap() {
     const map = this.make.tilemap({ key: this.levelConfig.mapKey });
     const tilesets = TILESETS
@@ -512,6 +579,7 @@ enemy.takeDamage(hitbox.damage);
   }
 
   update() {
+    this.updatePlayerHealthBar();
     if (this.isGameOver) return;
     this.player.update();
 
