@@ -67,6 +67,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.reverseHorizontal = t.reverseHorizontal ?? false;
 
         this.hp = t.hp;
+        this.maxHp = t.hp;
         this.speed = t.speed * Phaser.Math.FloatBetween(
             1 - (t.speedVariation ?? 0),
             1 + (t.speedVariation ?? 0)
@@ -83,12 +84,56 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.separationAngle = Phaser.Math.FloatBetween(0, Math.PI * 2);
 
         this.playAnimation('idle', this.currentDirection);
+        this.createHealthBar();
+    }
+
+    createHealthBar() {
+        this.healthBar = this.scene.add.container(this.x, this.y - 14);
+
+        const left = this.scene.add.image(-8, 0, 'health-pieces', 138);
+        const middle1 = this.scene.add.image(-4, 0, 'health-pieces', 139);
+        const middle2 = this.scene.add.image(-1, 0, 'health-pieces', 139);
+        const middle3 = this.scene.add.image(2, 0, 'health-pieces', 139);
+        const middle4 = this.scene.add.image(5, 0, 'health-pieces', 139);
+        const right = this.scene.add.image(8, 0, 'health-pieces', 140);
+        this.healthBar.add([
+            left, middle1, middle2, middle3, middle4, right
+        ]);
+
+        this.healthBar.setDepth(1000);
+    }
+
+    updateHealthBar() {
+        const healthPercent = Phaser.Math.Clamp(
+            this.hp / this.maxHp,
+            0,
+            1
+        );
+
+        const pieces = this.healthBar.list;
+
+        // Left end
+        pieces[0].setFrame(healthPercent > 0 ? 138 : 141);
+
+        // Middle pieces
+        for (let i = 0; i < 4; i++) {
+            const threshold = (i + 1) / 4;
+
+            pieces[i + 1].setFrame(
+                healthPercent >= threshold ? 139 : 142
+            );
+        }
+
+        // Right end
+        pieces[5].setFrame(healthPercent >= 1 ? 140 : 143);
     }
 
     takeDamage(amount) {
-        if (this.isActionLocked) return;
-
         this.hp -= amount;
+        this.updateHealthBar();
+
+        // Don't interrupt an animation already playing
+        if (this.isActionLocked) return;
 
         // Spider has no hit animation
         if (this.typeId === 'spider' && this.hp > 0) {
@@ -106,6 +151,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
         this.once('animationcomplete', () => {
             if (this.hp <= 0) {
+                this.healthBar.destroy();
                 this.destroy();
             } else {
                 this.isActionLocked = false;
@@ -134,8 +180,13 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.nextAttackTime = this.scene.time.now + this.attackCooldown;
         this.body.setVelocity(0);
 
-        // Wait for the attack animation to finish
         this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+            if (this.hp <= 0) {
+                this.healthBar.destroy();
+                this.destroy();
+                return;
+            }
+
             const distance = Phaser.Math.Distance.Between(
                 this.x, this.y,
                 this.scene.player.x, this.scene.player.y
@@ -164,6 +215,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     
     update() {
+        this.healthBar.setPosition(this.x, this.y - 14);
         if (this.isActionLocked) return;
         const player = this.scene.player;
 

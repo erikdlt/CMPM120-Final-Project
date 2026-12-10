@@ -1,18 +1,19 @@
+
 export const Weapons = {
     sword: {
         name: 'Sword',
         cooldown: stats => stats.fireDelay * 0.75,
+
         attack(player, angle) {
             const scene = player.scene;
 
             const radius = 30;
-            const arcWidth = Math.PI; // 180 degrees
+            const arcWidth = Math.PI;
 
             // Create the visible sword slash
             const slash = scene.add.graphics();
 
             slash.fillStyle(0xadd8ff, 0.35);
-    
 
             slash.beginPath();
             slash.moveTo(player.x, player.y);
@@ -30,7 +31,8 @@ export const Weapons = {
 
             slash.setDepth(player.depth + 1);
 
-            // Damage enemies inside the same semicircle
+            
+            // Damage enemies that overlap the sword's arc
             const enemies = scene.enemies.getChildren();
 
             enemies.forEach(enemy => {
@@ -41,16 +43,38 @@ export const Weapons = {
 
                 const distance = Math.hypot(dx, dy);
 
-                // Check whether enemy is inside the radius
-                if (distance > radius) return;
+                // Account for the enemy's physical size
+                const enemyRadius = enemy.body
+                    ? Math.max(enemy.body.width, enemy.body.height) / 2
+                    : 8;
 
-                // Check whether enemy is in front of the player
-                const dot = dx * Math.cos(angle) + dy * Math.sin(angle);
+                // Check whether the enemy overlaps the slash radius
+                if (distance > radius + enemyRadius) return;
 
-                if (dot >= 0) {
-                    enemy.takeDamage(player.stats.damage);
-                }
+                // Check whether the enemy overlaps the 180-degree arc
+                const enemyAngle = Math.atan2(dy, dx);
+                const angleDifference = Phaser.Math.Angle.Wrap(
+                    enemyAngle - angle
+                );
+
+                const anglePadding = Math.asin(
+                    Math.min(1, enemyRadius / Math.max(distance, 0.001))
+                );
+
+                if (
+                    Math.abs(angleDifference) >
+                    arcWidth / 2 + anglePadding
+                ) return;
+
+                // Enemies closer to the player take slightly more damage
+                const proximityBonus =
+                    1 + 0.15 * (1 - Math.min(distance / radius, 1));
+
+                enemy.takeDamage(
+                    player.stats.damage * proximityBonus
+                );
             });
+
 
             // Remove the visual slash
             scene.time.delayedCall(150, () => slash.destroy());
@@ -60,14 +84,24 @@ export const Weapons = {
     bow: {
         name: "Bow",
         cooldown: stats => stats.fireDelay,
+
         attack(player, angle) {
             const scene = player.scene;
-            const arrow = scene.playerArrows.create(player.x, player.y, 'arrow');
+            const arrow = scene.playerArrows.create(
+                player.x,
+                player.y,
+                'arrow'
+            );
+
             arrow.damage = player.stats.damage;
             arrow.setRotation(angle);
-            scene.physics.velocityFromRotation(angle, 220, arrow.body.velocity);
+            scene.physics.velocityFromRotation(
+                angle,
+                220,
+                arrow.body.velocity
+            );
 
-            scene.time.delayedCall(1500, () => arrow.destroy()); //despawn if misses
+            scene.time.delayedCall(1500, () => arrow.destroy());
         },
     },
-}
+};
